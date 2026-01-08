@@ -1,18 +1,20 @@
 from ai import ai_module
-from core.constants import PATH_EMAIL_TOKEN
+from core.constants import PATH_EMAIL_TOKEN, API_PERMISSION_DASHBOARD
 from core.dependencies import get_current_user, get_db
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
-import json
 from models.audit import AuditFinding, AuditFindingNLP
 from models.models import User
+from schemas.finding_schemas import ExplainFindingRequest
+from security.dependencies import require_permission
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
-from schemas.finding_schemas import ExplainFindingRequest
 
 
 router = APIRouter(prefix="/nlp", tags=["NLP"])
 
-@router.post("/explain-finding")
+@router.post("/explain-finding",
+    dependencies=[Depends(require_permission(API_PERMISSION_DASHBOARD))])
 def explain_finding(
     payload: ExplainFindingRequest,
     db: Session = Depends(get_db),
@@ -28,7 +30,8 @@ def explain_finding(
     return get_and_save_finding_nlp(payload.finding_id, user.id, db)
 
 
-@router.post("/explain-last-finding")
+@router.post("/explain-last-finding",
+    dependencies=[Depends(require_permission(API_PERMISSION_DASHBOARD))])
 def explain_last_finding(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user),
@@ -67,7 +70,8 @@ def get_and_save_finding_nlp(finding_id: int,
     # 2️⃣ Ver si ya existe NLP
     cached = (
         db.query(AuditFindingNLP)
-        .filter(AuditFindingNLP.finding_id == finding.id)
+        .join(AuditFinding, AuditFindingNLP.finding_id == AuditFinding.id)
+        .filter(AuditFinding.description == finding.description)
         .first()
     )
 
@@ -97,14 +101,15 @@ def get_and_save_finding_nlp(finding_id: int,
         """
 
     # 4️⃣ LLM call (OpenAI / Azure / local)
-    response = str(ai_module.ask_ai(prompt))
+    response = ai_module.ask_ai(prompt)
 
     # 5️⃣ Guardar resultado
     nlp = AuditFindingNLP(
-        finding_id=finding.id,
-        user_id=finding.user_id,
-        client_id=finding.client_id,
-        explanation=response
+        finding_id = finding.id,
+        user_id = finding.user_id,
+        client_id = finding.client_id,
+        explanation = response,
+        created_at = datetime.now(timezone.utc),
     )
 
     db.add(nlp)
@@ -112,6 +117,6 @@ def get_and_save_finding_nlp(finding_id: int,
 
     return {
         "finding_id": finding.id,
-        **response,
+        "explanation": response,
         "cached": False,
     }

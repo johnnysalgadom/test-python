@@ -1,7 +1,9 @@
 from sqlalchemy import Column, BigInteger, Integer, String, Text, Enum, DateTime, Float, ForeignKey
 from db.database import Base
-from datetime import datetime
-from sqlalchemy.sql import func
+from datetime import datetime, timezone
+from models.models import Base
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime
+
 
 class AuditCodeAnalysis(Base):
     __tablename__ = "audit_code_analysis"
@@ -98,3 +100,20 @@ class AuditFindingNLP(Base):
     model = Column(String(50), default="gpt-4o-mini")
 
     created_at = Column(DateTime, default=datetime.now())
+
+
+class AuditRuleExecution(Base):
+    __tablename__ = "audit_rule_execution"
+
+    id = Column(Integer, primary_key=True)
+    audit_type = Column(String(20))        # sql | code
+    audit_id = Column(Integer)              # audit_sql_analysis.id OR audit_code_analysis.id
+
+    rule_id = Column(Integer, ForeignKey("rules.id"))
+    user_id = Column(Integer)
+    client_id = Column(Integer)
+
+    passed = Column(Boolean, nullable=False)
+    finding_id = Column(Integer, nullable=True)
+
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

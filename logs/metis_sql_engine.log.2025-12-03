@@ -1,0 +1,1 @@
+{"timestamp": "2025-12-03T23:03:54.001067", "level": "INFO", "message": "{'user_id': 2, 'client_id': 4, 'filename': '07 - Encuesta Regular A LIMA 202520 B.sql', 'dialect': 'tsql', 'findings': 52, 'score': 71.58, 'exec_ms': 497}", "module": "validator_routes", "function": "analyze_sql_script", "line": 144}

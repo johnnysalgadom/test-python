@@ -1,0 +1,1 @@
+{"timestamp": "2025-12-01T16:07:20.697779", "level": "INFO", "message": "{'user_id': 3, 'client_id': 1, 'filename': '06 -  Encuesta Regular A CUZ 202520 B.sql', 'dialect': 'tsql', 'findings': 52, 'score': 87.85, 'exec_ms': 539}", "module": "validator_routes", "function": "analyze_sql_script", "line": 129}

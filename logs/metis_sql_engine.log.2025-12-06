@@ -1,0 +1,2 @@
+{"timestamp": "2025-12-06T17:06:17.041739", "level": "INFO", "message": "{'event': 'code_analysis', 'user_id': 3, 'file': 'send_email.php', 'language': 'php', 'score': 40, 'findings': 4}", "module": "validator_routes", "function": "analyze_code_file", "line": 322}
+{"timestamp": "2025-12-06T17:07:19.221316", "level": "INFO", "message": "{'event': 'code_analysis', 'user_id': 3, 'file': 'jwt_handler.py', 'language': 'python', 'score': 100, 'findings': 0}", "module": "validator_routes", "function": "analyze_code_file", "line": 322}
